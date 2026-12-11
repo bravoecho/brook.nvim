@@ -8,6 +8,8 @@ brook.nvim is a Neovim plugin that wraps ripgrep (`rg`) and streams results into
 
 **Requirements:** Neovim >= 0.10.0, ripgrep >= 13.0.0 must be in `$PATH`. The base command in `rg/exec.lua` uses only flags ripgrep 13 accepts (`--no-byte-offset` and `--no-invert-match` arrived in 14).
 
+The repo is public, on GitHub, so it holds nothing secret and nothing about other people, in files or in commit messages.
+
 ---
 
 ## Commands
