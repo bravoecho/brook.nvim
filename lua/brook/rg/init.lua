@@ -142,7 +142,7 @@ function M.raw(opts, cfg)
   if parsed_args.unsupported_flag then
     vim.notify(
       'rg: ' .. parsed_args.unsupported_flag
-      .. ' not supported: brook can\'t list its output',
+      .. ' not supported: brook.nvim can\'t list its output',
       vim.log.levels.ERROR
     )
     return nil

@@ -79,7 +79,7 @@ function M.setup(cfg)
   if cfg.output_format ~= nil and not valid_output_formats[cfg.output_format] then
     vim.notify(
       string.format(
-        "brook: invalid output_format '%s', expected '%s' or '%s'",
+        "brook.nvim: invalid output_format '%s', expected '%s' or '%s'",
         tostring(cfg.output_format),
         types.output_format.one_line_per_match,
         types.output_format.unique_lines
@@ -130,7 +130,7 @@ function M.setup(cfg)
   if cfg.quoting_mode ~= nil and not valid_quoting_modes[cfg.quoting_mode] then
     vim.notify(
       string.format(
-        "brook: invalid quoting_mode '%s', expected '%s' or '%s'",
+        "brook.nvim: invalid quoting_mode '%s', expected '%s' or '%s'",
         tostring(cfg.quoting_mode),
         args_types.quoting_mode.literal,
         args_types.quoting_mode.posix
