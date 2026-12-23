@@ -2,10 +2,10 @@
 
 ## Overview
 
-This specification defines the translation from ripgrep (Rust regex) patterns to
-Neovim patterns in very magic mode (`\v`).
+This specification defines the translation from ripgrep (Rust regex) patterns to Neovim patterns in very magic mode (`\v`).
 
 Target environment:
+
 - Neovim with `regexpengine=2` (NFA engine) for predictable behaviour
 - Very magic mode (`\v`) for closer semantic alignment with ripgrep
 
@@ -13,16 +13,11 @@ Design principle:
 
 > Incorrect highlighting is worse than no highlighting.
 
-When a pattern cannot be reliably translated, the translator returns `nil`
-rather than producing a potentially incorrect result. For patterns that can be
-translated with minor semantic adjustments, the translator returns the pattern
-along with a warning message.
+When a pattern cannot be reliably translated, the translator returns `nil` rather than producing a potentially incorrect result. For patterns that can be translated with minor semantic adjustments, the translator returns the pattern along with a warning message.
 
 ## Motivation
 
-Ripgrep uses Rust's regex crate, which has PCRE-like syntax familiar to most
-developers. Vim's traditional regex syntax differs significantly. This
-translation enables:
+Ripgrep uses Rust's regex crate, which has PCRE-like syntax familiar to most developers. Vim's traditional regex syntax differs significantly. This translation enables:
 
 - Search register integration (`@/`) for `n`/`N` navigation
 - Match highlighting in the buffer
@@ -47,11 +42,13 @@ Output: { pattern, warning }
 Lexical analysis producing a flat list of tokens.
 
 Responsibilities:
+
 - Identify token boundaries
 - Categorise tokens as specifically as the lexical grammar allows
 - Handle character class as a lexical submode (different rules inside `[...]`)
 
 The tokenizer does not:
+
 - Look at preceding tokens to decide a category
 - Validate whether sequences make semantic sense
 - Emit errors (invalid sequences become tokens; the parser decides validity)
@@ -61,6 +58,7 @@ The tokenizer does not:
 Semantic analysis and annotation.
 
 Responsibilities:
+
 - Classify escape sequences semantically
 - Compute wordness for all tokens (for `\b` translation)
 - Annotate `\b` tokens with prev/next wordness context
@@ -68,6 +66,7 @@ Responsibilities:
 - Collect warnings for translatable-with-caveats constructs
 
 The parser does not:
+
 - Emit any Vim regex syntax
 
 ### Phase 3: Translate
@@ -75,6 +74,7 @@ The parser does not:
 Mechanical transformation from annotated tokens to Vim regex.
 
 Responsibilities:
+
 - Emit mode prefix (`\v` or `\V`)
 - Emit case modifier (`\C` or `\c`) if specified
 - Walk tokens and emit Vim equivalents
@@ -82,6 +82,7 @@ Responsibilities:
 - Format accumulated warnings
 
 The translator does not:
+
 - Re-examine token contents
 - Make semantic decisions (already done by parser)
 
@@ -92,8 +93,7 @@ The translator returns a result structure with two fields:
 - `pattern`: the translated Vim regex string, or `nil` if translation failed
 - `warning`: an optional warning message describing any issues or adjustments
 
-When multiple warnings occur, only the first is shown with a count of
-additional warnings: `"named groups become numbered (+1 more)"`.
+When multiple warnings occur, only the first is shown with a count of additional warnings: `"named groups become numbered (+1 more)"`.
 
 ## Scope
 
@@ -130,10 +130,10 @@ These features cause the translator to return `nil`:
 
 ### 2. Case sensitivity
 
-Case sensitivity is controlled by ripgrep's `-s`/`--case-sensitive` and
-`-i`/`--ignore-case` flags.
+Case sensitivity is controlled by ripgrep's `-s`/`--case-sensitive` and `-i`/`--ignore-case` flags.
 
 Translation:
+
 - `-s` / `--case-sensitive` => prepend `\C`
 - `-i` / `--ignore-case` => prepend `\c`
 - Neither specified => no modifier (defer to Vim's `'ignorecase'`/`'smartcase'`)
@@ -141,6 +141,7 @@ Translation:
 The case modifier appears before the magic mode prefix.
 
 Test cases (regex mode):
+
 - `hello` with `-s` => `\C\vhello`
 - `hello` with `-i` => `\c\vhello`
 - `hello` (no flag) => `\vhello`
@@ -148,19 +149,19 @@ Test cases (regex mode):
 - `foo=bar` with `-i` => `\c\vfoo\=bar`
 
 Test cases (fixed string mode):
+
 - `hello` with `-F -s` => `\C\Vhello`
 - `hello` with `-F -i` => `\c\Vhello`
 - `[a+b].*` with `-F -s` => `\C\V[a+b].*`
 - `foo/bar` with `-F -i` => `\c\Vfoo\/bar`
 
 Test cases (with word boundaries):
+
 - `hello` with `-w -s` => `\C\v<hello>`
 - `hello` with `-w -i` => `\c\v<hello>`
 - `hello` with `-F -w -s` => `\C\V\<hello\>`
 
-Note on `--smart-case`: ripgrep's `-S`/`--smart-case` flag has no direct Vim
-pattern equivalent. Users who want consistent smart-case behaviour should
-configure both tools similarly.
+Note on `--smart-case`: ripgrep's `-S`/`--smart-case` flag has no direct Vim pattern equivalent. Users who want consistent smart-case behaviour should configure both tools similarly.
 
 ### 3. Characters literal in ripgrep, special in very magic
 
@@ -174,6 +175,7 @@ These must be escaped when they appear as literals outside character classes:
 - `&` => `\&` (branch concatenation)
 
 Test cases:
+
 - `foo=bar` => `\vfoo\=bar`
 - `x~y` => `\vx\~y`
 - `a@b` => `\va\@b`
@@ -201,6 +203,7 @@ These pass through unchanged:
 - `{` `}` range quantifier
 
 Test cases:
+
 - `a.b` => `\va.b`
 - `a*b` => `\va*b`
 - `a+b` => `\va+b`
@@ -210,8 +213,7 @@ Test cases:
 
 ### 5. Escaped metacharacters
 
-When ripgrep escapes a metacharacter to make it literal, the escape passes
-through unchanged:
+When ripgrep escapes a metacharacter to make it literal, the escape passes through unchanged:
 
 - `\(` => `\v\(`
 - `\)` => `\v\)`
@@ -234,15 +236,14 @@ These are compatible between engines:
 - `\r` carriage return
 
 Test cases:
+
 - `\d+` => `\v\d+`
 - `\w+` => `\v\w+`
 - `[\d\w]` => `\v[\d\w]`
 
 ### 7. Word boundaries
 
-Ripgrep's `\b` matches at any word boundary. Vim has separate `\<` (start) and
-`\>` (end). The translator uses wordness analysis to choose the appropriate
-boundary:
+Ripgrep's `\b` matches at any word boundary. Vim has separate `\<` (start) and `\>` (end). The translator uses wordness analysis to choose the appropriate boundary:
 
 - `\b` before word character => `<` (word start)
 - `\b` after word character => `>` (word end)
@@ -251,6 +252,7 @@ boundary:
 The `%()` non-capturing group ensures `\b` does not affect capture numbering.
 
 Test cases:
+
 - `\bword` => `\v<word` (start boundary, word char follows)
 - `word\b` => `\vword>` (end boundary, word char precedes)
 - `\bword\b` => `\v<word>` (both determined by context)
@@ -260,6 +262,7 @@ Test cases:
 - `\B` => `nil` with warning `"\B not supported"`
 
 The `-w` flag (whole word match) wraps the pattern in word boundaries:
+
 - `-w foo` => `\v<foo>`
 - `-w foo.*bar` => `\v<foo.*bar>`
 
@@ -286,6 +289,7 @@ Vim uses `\{-}` syntax for non-greedy matching:
 - `a{3,5}?` => `\va{-3,5}`
 
 Test cases:
+
 - `.*?` => `\v.{-}`
 - `.+?` => `\v.{-1,}`
 - `<.*?>` => `\v\<.{-}\>`
@@ -347,8 +351,7 @@ Note: negated nested classes lose the `^` in Vim's syntax.
 
 #### 9.7 `\b` inside character classes
 
-In Rust regex (and ripgrep), `\b` inside a character class is the literal
-character `b`, not a word boundary. The tokenizer emits `cc_escape_literal`.
+In Rust regex (and ripgrep), `\b` inside a character class is the literal character `b`, not a word boundary. The tokenizer emits `cc_escape_literal`.
 
 ### 10. Groups
 
@@ -366,8 +369,7 @@ character `b`, not a word boundary. The tokenizer emits `cc_escape_literal`.
 
 #### 10.3 Named groups
 
-Vim does not support named capture groups. The translator converts them to
-numbered groups and emits a warning:
+Vim does not support named capture groups. The translator converts them to numbered groups and emits a warning:
 
 - `(?P<n>foo)` => `\v(foo)` with warning `"named groups become numbered"`
 - `(?<n>foo)` => `\v(foo)` with warning
@@ -388,20 +390,17 @@ Supported flags: `i`, `m`, `s`, `U`, `u`, `x`, `R`
 
 ### 11. Anchors: `\A` and `\z`
 
-Ripgrep's `\A` (start of string) and `\z` (end of string) are translated to
-`^` and `$` respectively, with warnings:
+Ripgrep's `\A` (start of string) and `\z` (end of string) are translated to `^` and `$` respectively, with warnings:
 
 - `\Afoo` => `\v^foo` with warning `"\A treated as ^"`
 - `foo\z` => `\vfoo$` with warning `"\z treated as $"`
 - `\Afoo\z` => `\v^foo$` with warning `"\A treated as ^ (+1 more)"`
 
-This is semantically correct under the translator's constraints: no multiline
-patterns, no PCRE2, line-oriented matching.
+This is semantically correct under the translator's constraints: no multiline patterns, no PCRE2, line-oriented matching.
 
 ### 12. Forward slash
 
-The `/` character is Vim's default search delimiter and must be escaped
-everywhere, including inside character classes:
+The `/` character is Vim's default search delimiter and must be escaped everywhere, including inside character classes:
 
 - `foo/bar` => `\vfoo\/bar`
 - `/api/v1` => `\v\/api\/v1`
@@ -409,8 +408,7 @@ everywhere, including inside character classes:
 
 ### 13. Fixed-string mode (`-F`)
 
-When ripgrep's `-F` flag is active, the pattern is treated as a literal string.
-The translator uses Vim's very-nomagic mode (`\V`):
+When ripgrep's `-F` flag is active, the pattern is treated as a literal string. The translator uses Vim's very-nomagic mode (`\V`):
 
 - `hello` => `\Vhello`
 - `foo\bar` => `\Vfoo\\bar` (backslash escaped)
@@ -537,19 +535,19 @@ The `escape_boundary` token includes a `boundary_kind` field:
 
 Wordness determines how `\b` translates based on adjacent tokens.
 
-| Token                        | Wordness   |
-|------------------------------|------------|
-| `\w`, `\d`                   | word       |
-| `\s`, `\W`, `\t`, `\n`, `\r` | non_word   |
-| `\S`, `\D`                   | unknown    |
-| `\h`, `\H`, `\v`, `\V`       | unknown    |
-| `.`                          | unknown    |
-| `^`, `$`, `\|`, `(`, `)`     | non_word   |
-| `/`                          | non_word   |
-| Literal `[a-zA-Z0-9_]`       | word       |
-| Literal other                | non_word   |
-| Character class              | computed   |
-| Quantifier                   | inherited  |
+| Token                        | Wordness  |
+| ---------------------------- | --------- |
+| `\w`, `\d`                   | word      |
+| `\s`, `\W`, `\t`, `\n`, `\r` | non_word  |
+| `\S`, `\D`                   | unknown   |
+| `\h`, `\H`, `\v`, `\V`       | unknown   |
+| `.`                          | unknown   |
+| `^`, `$`, `\|`, `(`, `)`     | non_word  |
+| `/`                          | non_word  |
+| Literal `[a-zA-Z0-9_]`       | word      |
+| Literal other                | non_word  |
+| Character class              | computed  |
+| Quantifier                   | inherited |
 
 Character class wordness is computed from contents:
 
@@ -580,6 +578,7 @@ When multiple issues occur during translation:
 ```
 
 Examples:
+
 - Single warning: `"named groups become numbered"`
 - Two warnings: `"\A treated as ^ (+1 more)"`
 - Three warnings: `"named groups become numbered (+2 more)"`
@@ -603,5 +602,7 @@ lua/brook/pattern/
 - `:help /character-classes` character class syntax
 - `:help /\c` case insensitive modifier
 - `:help /\C` case sensitive modifier
-- Rust regex documentation: https://docs.rs/regex/latest/regex/
-- Ripgrep user guide: https://github.com/BurntSushi/ripgrep/blob/master/GUIDE.md
+- Rust regex documentation: <https://docs.rs/regex/latest/regex/>
+- Ripgrep user guide: <https://github.com/BurntSushi/ripgrep/blob/master/GUIDE.md>
+
+<!-- vim: set tw=0 ft=markdown: -->
