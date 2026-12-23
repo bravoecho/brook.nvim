@@ -81,8 +81,8 @@ function M.setup(cfg)
       string.format(
         "brook.nvim: invalid output_format '%s', expected '%s' or '%s'",
         tostring(cfg.output_format),
-        types.output_format.one_line_per_match,
-        types.output_format.unique_lines
+        args_types.output_format.one_line_per_match,
+        args_types.output_format.unique_lines
       ),
       vim.log.levels.ERROR
     )

@@ -148,6 +148,7 @@ Tests live in `tests/` and are plain Lua scripts using assertion helpers from `t
 
 **Test coverage areas:**
 
+- `init` — Error messages of `setup()` for an invalid `output_format` or `quoting_mode`
 - `lib/fifo` — FIFO queue push/pull/len/is_empty
 - `args/parser` — Token extraction, option parsing, stacked short args, long args with =
 - `args/tokenizer` — Shell-style tokenization with quotes and escapes

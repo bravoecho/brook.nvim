@@ -13,6 +13,8 @@ run_test() {
     -c "q"
 }
 
+run_test 'init'
+
 run_test 'lib/fifo'
 
 run_test 'args/parser'
