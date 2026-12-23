@@ -14,10 +14,13 @@ jobs:
 
     steps:
       - name: Install dependencies
-        run: apk add --no-cache neovim bash ripgrep
+        run: apk add --no-cache neovim bash ripgrep luacheck
 
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Run tests
         run: ./bin/test
+
+      - name: Run luacheck
+        run: luacheck lua tests

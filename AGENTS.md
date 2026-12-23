@@ -26,7 +26,11 @@ The repo is public, on GitHub, so it holds nothing secret and nothing about othe
 nvim --headless -u NONE -c "set rtp+=." -c "luafile tests/pattern/translator_02_literals_test.lua"
 ```
 
-**Lint:** `selene` (configured via `selene.toml` with the `neovim` standard library).
+**Lint** (configured in `.luacheckrc`):
+
+```bash
+luacheck lua tests
+```
 
 ---
 
@@ -159,7 +163,7 @@ Tests live in `tests/` and are plain Lua scripts using assertion helpers from `t
 - `pattern/pattern_integration` — Full pipeline integration
 - `pattern/pattern_merging` — Multiple pattern merging for search register
 
-**CI:** `./bin/test` runs inside an Alpine container via `.github/workflows/test.yml`.
+**CI:** `./bin/test` and `luacheck` run inside an Alpine container via `.github/workflows/test.yml`.
 
 ---
 

@@ -215,7 +215,6 @@ print(string.rep('-', 78))
 -- Find the fastest
 table.sort(results, function(a, b) return a.mean < b.mean end)
 local fastest = results[1]
-local slowest = results[#results]
 
 print(string.format('\nFastest: %s', fastest.name))
 for i = 2, #results do
