@@ -18,6 +18,9 @@ The goal is composability. Results are persistent and immediately available to n
 
 This design targets systematic exploration and transformation of codebases: ordered navigation, reusable result sets, and batch operations across files.
 
+If you work differently, [another search plugin](/docs/alternatives.md) may suit
+you better.
+
 ---
 
 ## Core properties
