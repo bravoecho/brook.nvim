@@ -1,6 +1,6 @@
 # AGENTS.md — brook.nvim Project Context
 
-This file provides context for Claude Code sessions working on this repository.
+This file provides context for coding agents working on this repository. It is the only instructions file: Claude Code ignores it when a `CLAUDE.md` exists, so don't add one.
 
 ## What This Is
 
@@ -84,6 +84,8 @@ User invokes command
   3. **Drain** — large batches (5x max_batch_size) once ripgrep exits, with reduced throttle (half flush_throttle_ms)
 - **bufnr cache** (filename → buffer number) avoids O(n) `vim.fn.bufnr()` scans at high result counts.
 - Each search creates a new quickfix list (preserving history).
+
+The rationale and benchmarks for the streaming phases and the cache are in `docs/quickfix_optimisations.md`.
 
 ---
 

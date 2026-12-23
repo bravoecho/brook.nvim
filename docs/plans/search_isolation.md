@@ -99,7 +99,7 @@ Re-check these against the 0.13 release before implementing. The API was taken f
 ### 1. Raise the minimum version
 
 - `README.md`: change the requirement to Neovim 0.13.0.
-- `CLAUDE.md`: change the stated requirement.
+- `AGENTS.md`: change the stated requirement.
 - `.github/workflows/test.yml`: check which Neovim version the `alpine:3.21` `neovim` package provides; switch to an image or install step that provides 0.13.
 - `selene.toml`: check that the `neovim` standard library declares `vim.async`; extend it if not.
 
