@@ -6,7 +6,7 @@ Implemented (Parts 1–4). Bench instrumentation still present in `exec.lua` —
 
 ## Summary
 
-Repeated large-scale searches in brook.nvim cause `vim.fn.setqflist()` to degrade from \~7ms per call to \~260ms per call, turning a 1-second search into a 70-second one. The root cause is Neovim's O(n) filename-to-buffer resolution inside `setqflist()`, where n is the total number of buffers. Each search creates thousands of unlisted buffers as a side effect, and these accumulate across searches, making every subsequent call slower.
+Repeated large-scale searches in Brook cause `vim.fn.setqflist()` to degrade from \~7ms per call to \~260ms per call, turning a 1-second search into a 70-second one. The root cause is Neovim's O(n) filename-to-buffer resolution inside `setqflist()`, where n is the total number of buffers. Each search creates thousands of unlisted buffers as a side effect, and these accumulate across searches, making every subsequent call slower.
 
 Three mitigations were implemented: a session-local filename-to-bufnr cache that resolves each unique filename exactly once, an optional unlisted-buffer wipe between searches to prevent cumulative growth, and a deferred-parsing redesign that moves per-line work out of the `on_stdout` producer to eliminate main-loop starvation.
 
@@ -163,9 +163,9 @@ end
 
 **Measured impact:** `setqflist()` cumulative time became flat across runs (\~420–460ms). The wipe itself costs \~350–400ms at \~12,000 buffers, which is a worthwhile trade at 100K results. At normal `max_results = 1000`, the wipe would be near-instant and the degradation it prevents would be imperceptible — hence the default-off flag.
 
-**Risk:** This deletes **all** invisible unlisted buffers, not only those created by `setqflist()`. Other plugins may create unlisted buffers for their own purposes (e.g. nvim-bqf's preview buffer, LSP hover windows, or telescope's result buffers). In practice, these plugins typically manage their own buffer lifecycle (creating and deleting as needed), so the risk is low. If conflicts arise, a more targeted approach would be to tag brook-created buffers with a buffer-local variable and only delete those, but this adds complexity for a problem that may never materialise.
+**Risk:** This deletes **all** invisible unlisted buffers, not only those created by `setqflist()`. Other plugins may create unlisted buffers for their own purposes (e.g. nvim-bqf's preview buffer, LSP hover windows, or telescope's result buffers). In practice, these plugins typically manage their own buffer lifecycle (creating and deleting as needed), so the risk is low. If conflicts arise, a more targeted approach would be to tag Brook-created buffers with a buffer-local variable and only delete those, but this adds complexity for a problem that may never materialise.
 
-**Observation:** For repeated different-pattern searches (e.g. alternating `data -w` and `report -w`), the wipe deletes buffers that `bufadd()` will immediately recreate. This is a known inefficiency; a more targeted approach (tagging brook-created buffers) could address it if it becomes a real problem.
+**Observation:** For repeated different-pattern searches (e.g. alternating `data -w` and `report -w`), the wipe deletes buffers that `bufadd()` will immediately recreate. This is a known inefficiency; a more targeted approach (tagging Brook-created buffers) could address it if it becomes a real problem.
 
 ### Part 3: Deferred parsing (producer-consumer redesign)
 
@@ -228,7 +228,7 @@ All runs use `:Rg data -w` at 100,000 results unless noted.
 
 The proper fix would be to add a hash map from normalised file paths to buffer numbers inside Neovim's `buffer.c`, maintained in parallel with the existing linked list. This would turn `buflist_findname_stat()` from O(n) to O(1). This is a well-understood pattern (Python's `OrderedDict` uses the same approach), and the reproduction case is clean enough for a Neovim issue or PR.
 
-However, the buffer list implementation is deeply entangled with many Neovim subsystems (syntax highlighting, autocommands, signs, marks, undo, quickfix), and the core team's bandwidth is limited. A plugin-side mitigation is the pragmatic choice, and it also serves as a case study in working around framework limitations — which aligns with brook.nvim's educational goals.
+However, the buffer list implementation is deeply entangled with many Neovim subsystems (syntax highlighting, autocommands, signs, marks, undo, quickfix), and the core team's bandwidth is limited. A plugin-side mitigation is the pragmatic choice, and it also serves as a case study in working around framework limitations — which aligns with Brook's educational goals.
 
 ### Part 1 vs Part 2: which matters more?
 
@@ -275,7 +275,7 @@ Some stutter was observed during phase 3 of `:Rg report -w` searches. Two contri
 
 ### Wipe cost for alternating patterns
 
-When alternating between search patterns, the wipe deletes buffers that the next search will recreate via `bufadd()`. At \~12K buffers, this costs \~350ms of wasted work. A more targeted approach (tagging brook-created buffers with a buffer-local variable) could avoid this, at the cost of added complexity.
+When alternating between search patterns, the wipe deletes buffers that the next search will recreate via `bufadd()`. At \~12K buffers, this costs \~350ms of wasted work. A more targeted approach (tagging Brook-created buffers with a buffer-local variable) could avoid this, at the cost of added complexity.
 
 ### Callback volume
 
@@ -468,7 +468,7 @@ Three configurations were benchmarked at 100,000 results across repeated searche
 - Run 5: setqflist 15,261ms, 21.8K bufs
 - First `report`: setqflist 44,232ms, 33.6K bufs
 
-Without the cache, `setqflist()` is 10–80× slower. Wiping without the cache has no meaningful effect: `setqflist()` creates unlisted buffers internally via `buflist_add()`, and these are not tracked by brook, so the wipe function finds nothing to delete.
+Without the cache, `setqflist()` is 10–80× slower. Wiping without the cache has no meaningful effect: `setqflist()` creates unlisted buffers internally via `buflist_add()`, and these are not tracked by Brook, so the wipe function finds nothing to delete.
 
 ### Decision: drop wiping, remove hard ceiling on max_results
 

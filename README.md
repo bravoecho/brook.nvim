@@ -219,4 +219,4 @@ MIT
 
 ## Disclaimer
 
-Brook.nvim is a personal project. It's feature-complete, but comes with no stability guarantees. Breaking changes or history rewrites may occur.
+Brook is a personal project. It's feature-complete, but comes with no stability guarantees. Breaking changes or history rewrites may occur.

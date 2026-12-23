@@ -1,4 +1,4 @@
-brook.nvim Screencast Showcase Plan (Corrected)
+Brook Screencast Showcase Plan (Corrected)
 
 > - Target audience: Neovim users browsing r/neovim, r/vim
 > - Setup: Firefox source tree (or similarly large C/C++/Rust monorepo, \~100M+ LOC)
@@ -42,7 +42,7 @@ Narration / overlay text: "Results stream in immediately. No waiting for the ful
 
 SCENE 2 — High-Frequency Search Performance (60 seconds)
 
-Purpose: Demonstrate brook.nvim handling massive result sets without UI freeze.
+Purpose: Demonstrate Brook handling massive result sets without UI freeze.
 
 Action:
 
@@ -181,7 +181,7 @@ CHECKLIST BEFORE RECORDING
 - [ ] Ripgrep installed and in PATH
 - [ ] Large repo cloned and browsable
 - [ ] Neovim 0.10+ installed
-- [ ] brook.nvim installed and functional
+- [ ] Brook installed and functional
 - [ ] Recording software ready
 - [ ] Each search target verified to actually return results
 - [ ] Neovim config finalized (no extra plugins that add noise)

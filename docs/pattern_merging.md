@@ -1,4 +1,4 @@
-# brook.nvim: Pattern Merging
+# Brook: Pattern Merging
 
 Design document for merging multiple `-e` patterns into a single search register pattern.
 
@@ -8,7 +8,7 @@ Support for multiple `-e` options passed to ripgrep, with proper search register
 
 ## Key Insight
 
-Alternation already works. When searching for `foo|bar` with ripgrep, brook translates it to `\vfoo|bar` for the search register, and `n`/`N` jumps to matches of either pattern. Users already have the correct mental model.
+Alternation already works. When searching for `foo|bar` with ripgrep, Brook translates it to `\vfoo|bar` for the search register, and `n`/`N` jumps to matches of either pattern. Users already have the correct mental model.
 
 The idea is to treat `-e foo -e bar` as equivalent to `foo|bar` at pattern construction time, before translation.
 
@@ -80,6 +80,6 @@ The command-line history approach is transparent: the quickfix always reflects e
 
 - `:help setqflist()` for context field documentation
 - `:help quickfix-context` for context semantics
-- Existing pattern translation module in brook.nvim
+- Existing pattern translation module in Brook
 
 <!-- vim: set tw=0 ft=markdown: -->

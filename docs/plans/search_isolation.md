@@ -70,7 +70,7 @@ In schedule mode (`flush_throttle_ms = 0`), `vim.schedule` returns no handle. A 
 
 ### Appends target the current list
 
-`setqflist({}, 'a', …)` appends to whichever list is current. Any other command that creates or selects a quickfix list during streaming (`:vimgrep`, `:make`, `:colder`, an LSP "references" call) receives brook's remaining results.
+`setqflist({}, 'a', …)` appends to whichever list is current. Any other command that creates or selects a quickfix list during streaming (`:vimgrep`, `:make`, `:colder`, an LSP "references" call) receives Brook's remaining results.
 
 ### `cancel_fn` is overwritten on validation failures
 
@@ -118,8 +118,8 @@ Cases, named with `want`/`got`:
 3. Replaced search: A's late `on_stdout` produces no quickfix write.
 4. User stop: `cancel_fn()` mid-stream, then `on_exit(143)`; queued items still drain and the notification is `rg: stopped manually` at WARN.
 5. Limit reached: `on_stdout` beyond `max_results`; `jobstop` is called with the session's own id and the notification is `rg: stopped at limit (…)`.
-6. Foreign list mid-stream: the test calls `setqflist({}, ' ', { title = 'other' })` during streaming; brook's remaining items go to brook's list and the `other` list stays empty.
-7. Evicted list: the test creates 10 lists mid-stream; brook stops writing, `jobstop` is called, and no notification is shown.
+6. Foreign list mid-stream: the test calls `setqflist({}, ' ', { title = 'other' })` during streaming; Brook's remaining items go to Brook's list and the `other` list stays empty.
+7. Evicted list: the test creates 10 lists mid-stream; Brook stops writing, `jobstop` is called, and no notification is shown.
 8. Validation failure keeps `cancel_fn`: after `setup()`, run `:Rg alpha`, then `:Rg 'unterminated`, then `:RgStop`; `jobstop` receives the first job's id.
 9. jobstart failure: the stub returns 0; the notification is `rg: failed to start: is ripgrep installed?` and the search task completes.
 
@@ -275,7 +275,7 @@ The `state` enum stays only if benchmark accounting needs it; otherwise the benc
 3. The live reproduction from "Observed behaviour", run five times, shows `alpha(want 0)=0` and no `exited with code 143` notification.
 4. Manually, in a large repository: `:Rg <common word>`, then `:Rg <other word>` while the first is streaming. The quickfix list shows only the second search's results.
 5. Manually: `:RgStop` mid-stream still shows the results received so far and the "stopped manually" notice.
-6. Manually: `:Rg <common word>`, then `:vimgrep /x/ %` while it streams. brook's list still receives the remaining results, and the `:vimgrep` list does not.
+6. Manually: `:Rg <common word>`, then `:vimgrep /x/ %` while it streams. Brook's list still receives the remaining results, and the `:vimgrep` list does not.
 7. `_benchmark = true` on a large search before and after the change: wall time and `setqflist()` cumulative time within run-to-run noise.
 
 ---

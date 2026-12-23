@@ -9,7 +9,7 @@ local deep_eq = h.deep_eq
 local exec = require('brook.rg.exec')
 local args_types = require('brook.args.types')
 
---- Runs the command brook builds in a directory holding a.txt and b.lua, and
+--- Runs the command Brook builds in a directory holding a.txt and b.lua, and
 --- parses each output line with the output format's parser.
 ---
 ---@param output_format brook.args.OutputFormat

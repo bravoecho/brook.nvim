@@ -29,7 +29,7 @@ local M = {}
 --- Whether PCRE2 regex engine is enabled (-P, --pcre2, --engine=pcre2, --engine=auto)
 ---@field pcre2 boolean
 ---
---- The first flag found whose output brook can't list, such as -l or -v
+--- The first flag found whose output Brook can't list, such as -l or -v
 ---@field unsupported_flag? string
 ---
 --- Original user command, forwarded so it can be echoed back

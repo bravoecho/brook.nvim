@@ -28,7 +28,7 @@ local function takes_next_token(expanded)
   return rg_options[last] ~= nil and rg_options[before] == nil
 end
 
---- Flags whose output brook can't list in the quickfix list.
+--- Flags whose output Brook can't list in the quickfix list.
 ---
 --- _build_rg_cmd() in rg/exec.lua overrides every other flag that changes the
 --- result lines, so these are the flags a later one can't undo in ripgrep 13.
